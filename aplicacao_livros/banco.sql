@@ -1,0 +1,10 @@
+CREATE TABLE livros (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    titulo TEXT NOT NULL,
+    autor TEXT NOT NULL,
+    categoria TEXT NOT NULL,
+    ano INTEGER,
+    isbn TEXT,
+    quantidade INTEGER NOT NULL DEFAULT 1,
+    data_cadastro DATETIME DEFAULT CURRENT_TIMESTAMP
+);

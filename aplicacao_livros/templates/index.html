@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biblioteca Escolar</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="topo">
+        <div>
+            <p class="subtitulo">Sistema de Banco de Dados</p>
+            <h1>📚 Biblioteca Escolar</h1>
+            <p>Cadastre, pesquise e organize os livros.</p>
+        </div>
+    </header>
+
+    <main class="container">
+        {% with mensagens = get_flashed_messages(with_categories=true) %}
+            {% if mensagens %}
+                {% for categoria, mensagem in mensagens %}
+                    <div class="mensagem {{ categoria }}">{{ mensagem }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <section class="resumo">
+            <article class="card-resumo">
+                <span>Títulos cadastrados</span>
+                <strong>{{ total }}</strong>
+            </article>
+            <article class="card-resumo">
+                <span>Total de exemplares</span>
+                <strong>{{ exemplares }}</strong>
+            </article>
+        </section>
+
+        <section class="painel">
+            <div class="cabecalho-secao">
+                <div>
+                    <p class="etiqueta">Novo registro</p>
+                    <h2>Cadastrar livro</h2>
+                </div>
+            </div>
+
+            <form action="{{ url_for('cadastrar') }}" method="post" class="formulario">
+                <div class="campo campo-maior">
+                    <label for="titulo">Título *</label>
+                    <input type="text" id="titulo" name="titulo" required
+                           placeholder="Ex.: Dom Casmurro">
+                </div>
+
+                <div class="campo">
+                    <label for="autor">Autor *</label>
+                    <input type="text" id="autor" name="autor" required
+                           placeholder="Ex.: Machado de Assis">
+                </div>
+
+                <div class="campo">
+                    <label for="categoria">Categoria *</label>
+                    <input type="text" id="categoria" name="categoria" required
+                           placeholder="Ex.: Literatura">
+                </div>
+
+                <div class="campo">
+                    <label for="ano">Ano</label>
+                    <input type="number" id="ano" name="ano"
+                           min="0" max="2100" placeholder="Ex.: 1899">
+                </div>
+
+                <div class="campo">
+                    <label for="isbn">ISBN</label>
+                    <input type="text" id="isbn" name="isbn"
+                           placeholder="Ex.: 978-85-0000-000-0">
+                </div>
+
+                <div class="campo">
+                    <label for="quantidade">Quantidade</label>
+                    <input type="number" id="quantidade" name="quantidade"
+                           min="1" value="1" required>
+                </div>
+
+                <div class="acoes-form">
+                    <button type="reset" class="botao secundario">Limpar</button>
+                    <button type="submit" class="botao primario">Cadastrar livro</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="painel">
+            <div class="cabecalho-secao alinhado">
+                <div>
+                    <p class="etiqueta">Registros do banco</p>
+                    <h2>Livros cadastrados</h2>
+                </div>
+
+                <form method="get" action="{{ url_for('index') }}" class="busca">
+                    <input type="search" name="busca" value="{{ busca }}"
+                           placeholder="Pesquisar por título, autor...">
+                    <button type="submit" class="botao primario">Pesquisar</button>
+                    {% if busca %}
+                        <a href="{{ url_for('index') }}" class="botao secundario">Limpar</a>
+                    {% endif %}
+                </form>
+            </div>
+
+            <div class="tabela-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Título</th>
+                            <th>Autor</th>
+                            <th>Categoria</th>
+                            <th>Ano</th>
+                            <th>ISBN</th>
+                            <th>Qtd.</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for livro in livros %}
+                            <tr>
+                                <td>{{ livro.id }}</td>
+                                <td><strong>{{ livro.titulo }}</strong></td>
+                                <td>{{ livro.autor }}</td>
+                                <td><span class="categoria">{{ livro.categoria }}</span></td>
+                                <td>{{ livro.ano or "-" }}</td>
+                                <td>{{ livro.isbn or "-" }}</td>
+                                <td>{{ livro.quantidade }}</td>
+                                <td class="acoes">
+                                    <a href="{{ url_for('editar', livro_id=livro.id) }}"
+                                       class="acao editar">Editar</a>
+
+                                    <form action="{{ url_for('excluir', livro_id=livro.id) }}"
+                                          method="post"
+                                          onsubmit="return confirm('Deseja excluir este livro?');">
+                                        <button type="submit" class="acao excluir">Excluir</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="8" class="vazio">
+                                    Nenhum livro encontrado.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        Aplicação desenvolvida com Flask e SQLite.
+    </footer>
+</body>
+</html>
